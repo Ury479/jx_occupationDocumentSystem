@@ -5,6 +5,7 @@ import { DefaultChatTransport } from 'ai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useInterviewStore } from '@/stores/interview-store';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import { useLocale } from 'next-intl';
 
 interface UseInterviewChatOptions {
@@ -16,6 +17,7 @@ interface UseInterviewChatOptions {
 export function useInterviewChat({ sessionId, roundId, selectedModel }: UseInterviewChatOptions) {
   const [input, setInput] = useState('');
   const locale = useLocale();
+  const requireAIConfig = useRequireAIConfig();
   const modelRef = useRef(selectedModel);
   modelRef.current = selectedModel;
 
@@ -66,10 +68,11 @@ export function useInterviewChat({ sessionId, roundId, selectedModel }: UseInter
     (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       if (!input.trim() || isLoading) return;
+      if (!requireAIConfig()) return;
       sendMessage({ text: input });
       setInput('');
     },
-    [input, sendMessage, isLoading]
+    [input, sendMessage, isLoading, requireAIConfig]
   );
 
   const resetMessages = useCallback(() => {
@@ -86,6 +89,7 @@ export function useInterviewChat({ sessionId, roundId, selectedModel }: UseInter
     error,
     resetMessages,
     sendMessage,
+    requireAIConfig,
     setMessages,
   };
 }

@@ -45,7 +45,7 @@ export function InterviewRoom({ sessionId, initialMessages }: InterviewRoomProps
   const interviewerConfig = currentRound?.interviewerConfig as InterviewerConfig;
   const isRoundDone = currentRound?.status === 'completed' || currentRound?.status === 'skipped';
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading, resetMessages, sendMessage, setMessages } =
+  const { messages, input, handleInputChange, handleSubmit, isLoading, resetMessages, sendMessage, requireAIConfig, setMessages } =
     useInterviewChat({
       sessionId,
       roundId: currentRound?.id || '',
@@ -73,10 +73,11 @@ export function InterviewRoom({ sessionId, initialMessages }: InterviewRoomProps
       !isRoundDone &&
       sentInitRef.current !== currentRound.id
     ) {
+      if (!requireAIConfig()) return;
       sentInitRef.current = currentRound.id;
       sendMessage({ text: INIT_TRIGGER });
     }
-  }, [currentRound?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentRound?.id, requireAIConfig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Detect round completion
   useEffect(() => {
@@ -134,15 +135,17 @@ export function InterviewRoom({ sessionId, initialMessages }: InterviewRoomProps
   }, [advanceToNextRound, resetMessages]);
 
   const handleGenerateReport = useCallback(async () => {
+    if (!requireAIConfig()) return;
     setIsGeneratingReport(true);
     router.push(`/interview/${sessionId}/report`);
-  }, [sessionId, router, setIsGeneratingReport]);
+  }, [sessionId, router, setIsGeneratingReport, requireAIConfig]);
 
   const lastAssistantMsg = [...messages].reverse().find((m) => m.role === 'assistant');
 
   const handleTriggerAI = useCallback((text: string) => {
+    if (!requireAIConfig()) return;
     sendMessage({ text });
-  }, [sendMessage]);
+  }, [sendMessage, requireAIConfig]);
 
   const handleEndRound = useCallback(() => {
     setShowTransition(true);

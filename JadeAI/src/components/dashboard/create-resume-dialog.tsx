@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { TEMPLATES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import { Upload, FileText, Image, X, Loader2, Check } from 'lucide-react';
 import { TemplateThumbnail } from './template-thumbnail';
 import { templateLabelsMap } from '@/lib/template-labels';
@@ -32,6 +33,7 @@ const ACCEPTED_EXTENSIONS = '.pdf,.png,.jpg,.jpeg,.webp';
 export function CreateResumeDialog({ open, onClose, onCreate }: CreateResumeDialogProps) {
   const t = useTranslations();
   const router = useRouter();
+  const requireAIConfig = useRequireAIConfig();
   const [tab, setTab] = useState<Tab>('template');
   const [title, setTitle] = useState('');
   const [template, setTemplate] = useState<string>('classic');
@@ -73,6 +75,7 @@ export function CreateResumeDialog({ open, onClose, onCreate }: CreateResumeDial
 
   const handleUploadParse = async () => {
     if (!file) return;
+    if (!requireAIConfig()) return;
     setIsParsing(true);
     setParseError('');
 
@@ -134,14 +137,14 @@ export function CreateResumeDialog({ open, onClose, onCreate }: CreateResumeDial
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && resetAndClose()}>
-      <DialogContent className="sm:max-w-4xl p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="max-h-[92dvh] w-[calc(100vw-1rem)] gap-0 overflow-hidden p-0 sm:max-w-4xl">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle>{t('dashboard.createResume')}</DialogTitle>
           <DialogDescription>{t('dashboard.createResumeDescription')}</DialogDescription>
         </DialogHeader>
 
         {/* Tabs */}
-        <div className="mx-6 mt-4 flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+        <div className="mx-4 mt-4 flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800 sm:mx-6">
           <button
             type="button"
             className={cn(
@@ -168,7 +171,7 @@ export function CreateResumeDialog({ open, onClose, onCreate }: CreateResumeDial
           </button>
         </div>
 
-        <div className="px-6 py-4">
+        <div className="max-h-[calc(92dvh-12rem)] overflow-y-auto px-4 py-4 sm:px-6">
           {tab === 'template' ? (
             <div className="space-y-4">
               <Input
@@ -181,7 +184,7 @@ export function CreateResumeDialog({ open, onClose, onCreate }: CreateResumeDial
                 <p className="mb-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   {t('editor.toolbar.template')}
                 </p>
-                <div className="max-h-[400px] overflow-y-auto pr-1">
+                <div className="max-h-[52dvh] overflow-y-auto pr-1 sm:max-h-[400px]">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                     {TEMPLATES.map((tpl) => {
                       const isSelected = template === tpl;
@@ -341,15 +344,15 @@ export function CreateResumeDialog({ open, onClose, onCreate }: CreateResumeDial
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
-          <Button variant="outline" onClick={resetAndClose} className="cursor-pointer">
+        <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
+          <Button variant="outline" onClick={resetAndClose} className="h-11 cursor-pointer sm:h-auto">
             {t('common.cancel')}
           </Button>
           {tab === 'template' ? (
             <Button
               onClick={handleCreate}
               disabled={isCreating}
-              className="cursor-pointer bg-brand hover:bg-brand-hover"
+              className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-auto"
             >
               {isCreating ? t('common.loading') : t('common.create')}
             </Button>
@@ -357,7 +360,7 @@ export function CreateResumeDialog({ open, onClose, onCreate }: CreateResumeDial
             <Button
               onClick={handleUploadParse}
               disabled={!file || isParsing}
-              className="cursor-pointer bg-brand hover:bg-brand-hover"
+              className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-auto"
             >
               {isParsing ? (
                 <>

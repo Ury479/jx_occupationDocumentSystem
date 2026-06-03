@@ -4,6 +4,7 @@ import { use, useEffect, useState } from 'react';
 import { InterviewReportView } from '@/components/interview/interview-report';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSettingsStore, getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import type { InterviewReport, InterviewSession } from '@/types/interview';
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {
@@ -12,9 +13,14 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
   const [session, setSession] = useState<InterviewSession | null>(null);
   const [loading, setLoading] = useState(true);
   const hydrated = useSettingsStore((s) => s._hydrated);
+  const requireAIConfig = useRequireAIConfig();
 
   useEffect(() => {
     if (!hydrated) return;
+    if (!requireAIConfig()) {
+      setLoading(false);
+      return;
+    }
 
     const fp = localStorage.getItem('jade_fingerprint');
     const headers: Record<string, string> = {
@@ -46,7 +52,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
         console.error(err);
         setLoading(false);
       });
-  }, [id, hydrated]);
+  }, [id, hydrated, requireAIConfig]);
 
   if (loading) {
     return (

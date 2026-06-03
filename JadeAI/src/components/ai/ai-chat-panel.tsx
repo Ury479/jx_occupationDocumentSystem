@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useEditorStore } from '@/stores/editor-store';
 import { useSettingsStore, getAIHeaders } from '@/stores/settings-store';
 import { useAIChat } from '@/hooks/use-ai-chat';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import { useMessagePagination } from '@/hooks/use-message-pagination';
 import { AIMessage } from './ai-message';
 import { AIInput } from './ai-input';
@@ -64,6 +65,7 @@ export function AIChatContent({ resumeId, hideTitle }: AIChatContentProps) {
   const settingsBaseURL = useSettingsStore((s) => s.aiBaseURL);
   const settingsApiKey = useSettingsStore((s) => s.aiApiKey);
   const hydrated = useSettingsStore((s) => s._hydrated);
+  const requireAIConfig = useRequireAIConfig();
 
   // Sync selectedModel when settings hydrate or user changes default model
   useEffect(() => {
@@ -75,6 +77,10 @@ export function AIChatContent({ resumeId, hideTitle }: AIChatContentProps) {
   // Fetch models from API — re-fetch when provider/key/baseURL/model changes
   useEffect(() => {
     if (!hydrated) return;
+    if (!settingsApiKey.trim()) {
+      setModels(settingsModel ? [settingsModel] : []);
+      return;
+    }
     fetch('/api/ai/models', { headers: getAIHeaders() })
       .then((res) => res.json())
       .then((data: { models: { id: string }[] }) => {
@@ -202,10 +208,14 @@ export function AIChatContent({ resumeId, hideTitle }: AIChatContentProps) {
   const setPendingAiMessage = useEditorStore((s) => s.setPendingAiMessage);
   useEffect(() => {
     if (pendingAiMessage && sessionsLoaded && activeSessionId) {
+      if (!requireAIConfig()) {
+        setPendingAiMessage(null);
+        return;
+      }
       sendMessage({ text: pendingAiMessage });
       setPendingAiMessage(null);
     }
-  }, [pendingAiMessage, sessionsLoaded, activeSessionId, sendMessage, setPendingAiMessage]);
+  }, [pendingAiMessage, sessionsLoaded, activeSessionId, sendMessage, setPendingAiMessage, requireAIConfig]);
 
   // Merge historical (paginated older) + chat (current session) messages, dedup by id
   const displayMessages = useMemo(() => {
@@ -217,6 +227,11 @@ export function AIChatContent({ resumeId, hideTitle }: AIChatContentProps) {
 
   // Wrap handleSubmit to update session title on first message
   const handleSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
+    if (!requireAIConfig()) {
+      e.preventDefault();
+      return;
+    }
+
     const activeSession = sessions.find((s) => s.id === activeSessionId);
     if (activeSession && activeSession.title === '新对话' && input.trim()) {
       const newTitle = input.trim().slice(0, 50);
@@ -225,7 +240,7 @@ export function AIChatContent({ resumeId, hideTitle }: AIChatContentProps) {
       );
     }
     originalHandleSubmit(e);
-  }, [sessions, activeSessionId, input, originalHandleSubmit]);
+  }, [sessions, activeSessionId, input, originalHandleSubmit, requireAIConfig]);
 
   // Smart auto-scroll: only scroll to bottom when user is near bottom
   useEffect(() => {

@@ -20,6 +20,7 @@ import { TEMPLATES } from '@/lib/constants';
 import { TemplateThumbnail } from './template-thumbnail';
 import { templateLabelsMap } from '@/lib/template-labels';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 
 interface GenerateResumeDialogProps {
   open: boolean;
@@ -34,6 +35,7 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
   const tGlobal = useTranslations();
   const locale = useLocale();
   const router = useRouter();
+  const requireAIConfig = useRequireAIConfig();
 
   const [jobTitle, setJobTitle] = useState('');
   const [yearsOfExperience, setYearsOfExperience] = useState<number | ''>('');
@@ -48,6 +50,7 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
 
   const handleGenerate = async () => {
     if (!jobTitle.trim()) return;
+    if (!requireAIConfig()) return;
     setState('generating');
     setError('');
 
@@ -118,8 +121,8 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
-      <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="max-h-[92dvh] w-[calc(100vw-1rem)] gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-brand" />
             {t('title')}
@@ -127,11 +130,11 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-[70vh] overflow-y-auto px-6 py-4 space-y-4">
+        <div className="max-h-[calc(92dvh-12rem)] space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
           {state === 'form' && (
             <>
               {/* Row 1: Job Title + Years + Industry */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     {t('jobTitle')} *
@@ -194,7 +197,7 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
               </div>
 
               {/* Row 2: Language + Template */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     {t('language')}
@@ -257,20 +260,20 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
+        <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
           {state === 'form' && (
             <>
               <Button
                 variant="outline"
                 onClick={handleClose}
-                className="cursor-pointer"
+                className="h-11 cursor-pointer sm:h-auto"
               >
                 {t('close')}
               </Button>
               <Button
                 onClick={handleGenerate}
                 disabled={!jobTitle.trim()}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-auto"
               >
                 {t('generate')}
               </Button>
@@ -281,13 +284,13 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
               <Button
                 variant="outline"
                 onClick={handleClose}
-                className="cursor-pointer"
+                className="h-11 cursor-pointer sm:h-auto"
               >
                 {t('close')}
               </Button>
               <Button
                 onClick={handleOpenResume}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-auto"
               >
                 {t('openResume')}
               </Button>
@@ -298,13 +301,13 @@ export function GenerateResumeDialog({ open, onOpenChange, onCreated }: Generate
               <Button
                 variant="outline"
                 onClick={handleClose}
-                className="cursor-pointer"
+                className="h-11 cursor-pointer sm:h-auto"
               >
                 {t('close')}
               </Button>
               <Button
                 onClick={handleRetry}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-auto"
               >
                 {t('generate')}
               </Button>

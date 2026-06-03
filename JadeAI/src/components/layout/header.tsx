@@ -1,11 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import { Settings, Menu } from 'lucide-react';
 import { LocaleSwitcher } from './locale-switcher';
 import { UserMenu } from './user-menu';
 import { Link, usePathname } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
+import { BrandLogo } from '@/components/brand-logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useUIStore } from '@/stores/ui-store';
 import { useTranslations } from 'next-intl';
@@ -27,7 +27,7 @@ export function Header() {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <div className="flex items-center gap-6">
           <Link href="/dashboard" className="flex items-center gap-1">
-            <Image src="/logo.svg" alt="JadeAI" width={120} height={36} priority />
+            <BrandLogo size={40} className="rounded-full object-cover" priority />
           </Link>
           <nav className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
@@ -53,18 +53,20 @@ export function Header() {
             })}
           </nav>
         </div>
-        <div className="flex items-center gap-3">
-          <LocaleSwitcher />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => openModal('settings')}
-            className="cursor-pointer text-zinc-500"
-            title={t('settings.title')}
-          >
-            <Settings className="h-4 w-4" />
-          </Button>
-          <UserMenu />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden items-center gap-3 md:flex">
+            <LocaleSwitcher />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => openModal('settings')}
+              className="cursor-pointer text-zinc-500"
+              title={t('settings.title')}
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+            <UserMenu />
+          </div>
           {/* Mobile menu */}
           <div className="md:hidden">
             <Sheet>
@@ -73,7 +75,7 @@ export function Header() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-64">
+              <SheetContent side="right" className="w-72">
                 <nav className="flex flex-col gap-2 pt-8">
                   {NAV_ITEMS.map((item) => {
                     const isActive = pathname.startsWith(item.match);
@@ -83,7 +85,7 @@ export function Header() {
                         href={item.href}
                         data-tour={item.tourId}
                         className={cn(
-                          'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                          'rounded-md px-3 py-3 text-sm font-medium transition-colors',
                           isActive
                             ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
                             : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
@@ -94,6 +96,21 @@ export function Header() {
                     );
                   })}
                 </nav>
+                <div className="mt-6 border-t pt-4 dark:border-zinc-800">
+                  <div className="flex items-center justify-between gap-3 px-3 py-2">
+                    <LocaleSwitcher />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => openModal('settings')}
+                      className="h-11 w-11 cursor-pointer text-zinc-500"
+                      title={t('settings.title')}
+                    >
+                      <Settings className="h-4 w-4" />
+                    </Button>
+                    <UserMenu />
+                  </div>
+                </div>
               </SheetContent>
             </Sheet>
           </div>

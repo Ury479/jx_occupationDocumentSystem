@@ -121,8 +121,8 @@ export function ExportDialog({ open, onOpenChange, resumeId }: ExportDialogProps
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !isLoading) onOpenChange(false); }}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle className="flex items-center gap-2">
             <FileDown className="h-5 w-5 text-brand" />
             {t('title')}
@@ -130,10 +130,10 @@ export function ExportDialog({ open, onOpenChange, resumeId }: ExportDialogProps
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
           {state === 'idle' && (
             <TooltipProvider>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
                 {FORMAT_OPTIONS.map((format) => {
                   const Icon = format.icon;
                   const isSelected = selectedFormat === format.value;
@@ -141,7 +141,7 @@ export function ExportDialog({ open, onOpenChange, resumeId }: ExportDialogProps
                     <button
                       key={format.value}
                       onClick={() => setSelectedFormat(format.value)}
-                      className={`cursor-pointer flex flex-col items-center gap-2 rounded-lg border-2 p-4 text-center transition-all duration-150 hover:border-brand hover:bg-brand-muted/50 dark:hover:border-brand dark:hover:bg-brand-muted/20 ${
+                      className={`flex min-h-28 cursor-pointer flex-col items-center gap-2 rounded-lg border-2 p-3 text-center transition-all duration-150 hover:border-brand hover:bg-brand-muted/50 dark:hover:border-brand dark:hover:bg-brand-muted/20 sm:p-4 ${
                         isSelected
                           ? 'border-brand bg-brand-muted dark:border-brand dark:bg-brand-muted'
                           : 'border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900'
@@ -151,7 +151,7 @@ export function ExportDialog({ open, onOpenChange, resumeId }: ExportDialogProps
                       <span className={`text-sm font-medium ${isSelected ? 'text-brand dark:text-brand' : 'text-zinc-700 dark:text-zinc-300'}`}>
                         {t(format.labelKey)}
                       </span>
-                      <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                      <span className="text-xs leading-snug text-zinc-400 dark:text-zinc-500">
                         {t(format.descKey)}
                       </span>
                     </button>
@@ -200,20 +200,20 @@ export function ExportDialog({ open, onOpenChange, resumeId }: ExportDialogProps
           )}
         </div>
 
-        <DialogFooter className="border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
+        <DialogFooter className="flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:px-6">
           {(state === 'idle' || state === 'error') && (
             <>
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="cursor-pointer"
+                className="h-11 w-full cursor-pointer sm:h-10 sm:w-auto"
               >
                 {t('cancel')}
               </Button>
               <Button
                 onClick={handleExport}
                 disabled={isLoading}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 w-full cursor-pointer bg-brand hover:bg-brand-hover sm:h-10 sm:w-auto"
               >
                 {t('export')}
               </Button>

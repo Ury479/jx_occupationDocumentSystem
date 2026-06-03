@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import { Link } from '@/i18n/routing';
+import { BrandLogo } from '@/components/brand-logo';
 
 export default function AuthLayout({
   children,
@@ -34,7 +34,7 @@ export default function AuthLayout({
       {/* Logo - top left */}
       <div className="absolute left-6 top-6 z-20">
         <Link href="/" className="transition-opacity hover:opacity-80">
-          <Image src="/logo.svg" alt="JadeAI" width={100} height={30} />
+          <BrandLogo size={40} className="rounded-full object-cover" />
         </Link>
       </div>
 

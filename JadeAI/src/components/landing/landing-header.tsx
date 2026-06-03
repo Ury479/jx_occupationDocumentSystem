@@ -3,10 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
 import { Link } from '@/i18n/routing';
 import { Menu, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BrandLogo } from '@/components/brand-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import {
   Sheet,
@@ -60,10 +60,13 @@ export function LandingHeader() {
           : 'border-transparent bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.svg" alt="JadeAI" width={120} height={36} priority />
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-6">
+          <Link href="/" className="flex min-w-0 items-center gap-2">
+            <BrandLogo size={34} className="rounded-full object-cover sm:h-10 sm:w-10" priority />
+            <span className="truncate text-[15px] font-bold text-zinc-900 dark:text-zinc-100 sm:text-base">
+              JadeAI
+            </span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {[
@@ -87,12 +90,12 @@ export function LandingHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <a
             href={`https://github.com/${GITHUB_REPO}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 rounded-full bg-brand-muted px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-brand-muted dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 sm:flex"
+            className="hidden items-center gap-1.5 rounded-full bg-brand-muted px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-brand-muted dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 lg:flex"
           >
             <Star className="h-4 w-4 text-amber-400" fill="currentColor" />
             <span>Star on GitHub</span>
@@ -113,7 +116,7 @@ export function LandingHeader() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
+              <Button variant="ghost" size="icon" className="h-9 w-9 md:hidden">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -121,7 +124,7 @@ export function LandingHeader() {
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <div className="flex h-full flex-col">
                 <div className="flex h-14 items-center border-b border-zinc-100 px-5 dark:border-zinc-900">
-                  <Image src="/logo.svg" alt="JadeAI" width={104} height={32} />
+                  <BrandLogo size={36} className="rounded-full object-cover" />
                 </div>
                 <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
                   {[

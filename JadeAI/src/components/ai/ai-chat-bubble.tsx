@@ -5,6 +5,7 @@ import { MessageSquare, Minus, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEditorStore } from '@/stores/editor-store';
 import { useSettingsStore } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import { AIChatContent } from './ai-chat-panel';
 
 const WIN_W_DESKTOP = 440;
@@ -53,6 +54,7 @@ export function AIChatBubble({ resumeId }: AIChatBubbleProps) {
   const t = useTranslations('ai');
   const { showAiChat, toggleAiChat } = useEditorStore();
   const hasApiKey = useSettingsStore((s) => !!s.aiApiKey);
+  const requireAIConfig = useRequireAIConfig();
 
   // Bubble position (draggable, right/bottom offsets)
   const [bubblePos, setBubblePos] = useState({ x: 24, y: 24 });
@@ -112,8 +114,8 @@ export function AIChatBubble({ resumeId }: AIChatBubbleProps) {
   }, [bubblePos]);
 
   const onBubbleClick = useCallback(() => {
-    if (!didDragRef.current) toggleAiChat();
-  }, [toggleAiChat]);
+    if (!didDragRef.current && requireAIConfig()) toggleAiChat();
+  }, [toggleAiChat, requireAIConfig]);
 
   // --- Window drag (title bar, uses left/top) ---
   const onWindowMouseDown = useCallback((e: React.MouseEvent) => {

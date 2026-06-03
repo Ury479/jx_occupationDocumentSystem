@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -16,12 +16,30 @@ export function EditorPreviewPanel() {
   const t = useTranslations('editor.toolbar');
   const { currentResume, sections } = useResumeStore();
   const [zoom, setZoom] = useState(80);
+  const [mobileScale, setMobileScale] = useState(0.43);
+  const containerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
   const liveResume = useMemo<Resume | null>(() => {
     if (!currentResume) return null;
     return { ...currentResume, sections };
   }, [currentResume, sections]);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const available = Math.max(280, el.clientWidth - 16);
+      setMobileScale(Math.min(1, available / A4_WIDTH));
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMobile]);
 
   if (!liveResume) return null;
 
@@ -56,14 +74,18 @@ export function EditorPreviewPanel() {
       </div>
 
       {/* Preview body */}
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div ref={containerRef} className="min-h-0 flex-1 overflow-auto">
         <div className="flex justify-center p-2 md:p-4">
           <div
             className="bg-white shadow-md"
             style={{
-              width: isMobile ? "100%" : A4_WIDTH,
+              width: A4_WIDTH,
               maxWidth: A4_WIDTH,
-              zoom: isMobile ? undefined : scale,
+              transform: `scale(${isMobile ? mobileScale : scale})`,
+              transformOrigin: 'top center',
+              marginBottom: isMobile
+                ? `-${Math.max(0, (1 - mobileScale) * 1123)}px`
+                : `-${Math.max(0, (1 - scale) * 1123)}px`,
             }}
           >
             <ResumePreview resume={liveResume} />

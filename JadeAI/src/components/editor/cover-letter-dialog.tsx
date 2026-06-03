@@ -16,6 +16,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { LanguageSelect } from '@/components/ui/language-select';
 import { cn } from '@/lib/utils';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 
 interface CoverLetterDialogProps {
   open: boolean;
@@ -32,6 +33,7 @@ type Tone = 'formal' | 'friendly' | 'confident';
 
 export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterDialogProps) {
   const t = useTranslations('coverLetter');
+  const requireAIConfig = useRequireAIConfig();
 
   const [jobDescription, setJobDescription] = useState('');
   const [tone, setTone] = useState<Tone>('formal');
@@ -43,6 +45,7 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
 
   const handleGenerate = async () => {
     if (!jobDescription.trim()) return;
+    if (!requireAIConfig()) return;
     setIsGenerating(true);
     setError('');
 
@@ -116,8 +119,8 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
-      <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-brand" />
             {t('title')}
@@ -127,7 +130,7 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
 
         {!result ? (
           /* ---------- Input State ---------- */
-          <div className="px-6 py-4 space-y-4">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
             {/* Job Description */}
             <Textarea
               placeholder={t('jdPlaceholder')}
@@ -143,13 +146,13 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
               <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 {t('tone')}
               </label>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {(['formal', 'friendly', 'confident'] as Tone[]).map((t_tone) => (
                   <button
                     key={t_tone}
                     type="button"
                     className={cn(
-                      'flex-1 cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
+                      'min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
                       tone === t_tone
                         ? 'border-brand bg-brand-muted text-brand dark:bg-brand-muted dark:text-brand dark:border-brand'
                         : 'border-zinc-200 text-zinc-600 hover:border-zinc-300 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-600'
@@ -178,18 +181,18 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
               </div>
             )}
 
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button
                 variant="outline"
                 onClick={handleClose}
-                className="cursor-pointer"
+                className="h-11 cursor-pointer sm:h-10"
               >
                 {t('close')}
               </Button>
               <Button
                 onClick={handleGenerate}
                 disabled={isGenerating || !jobDescription.trim()}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-10"
               >
                 {isGenerating ? (
                   <>
@@ -205,8 +208,8 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
         ) : (
           /* ---------- Result State ---------- */
           <>
-            <ScrollArea className="max-h-[60vh]">
-              <div className="px-6 py-4 space-y-4">
+            <ScrollArea className="min-h-0 flex-1">
+              <div className="space-y-4 px-4 py-4 sm:px-6">
                 {/* Title */}
                 <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                   {result.title}
@@ -221,20 +224,20 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
             </ScrollArea>
 
             {/* Footer */}
-            <div className="flex justify-between gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
+            <div className="flex flex-col gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-between sm:px-6">
               <Button
                 variant="outline"
                 onClick={handleGenerateAgain}
-                className="cursor-pointer gap-1.5"
+                className="h-11 cursor-pointer gap-1.5 sm:h-10"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t('generateAgain')}
               </Button>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <Button
                   variant="outline"
                   onClick={handleCopy}
-                  className="cursor-pointer gap-1.5"
+                  className="h-11 cursor-pointer gap-1.5 sm:h-10"
                 >
                   {copied ? (
                     <>
@@ -251,7 +254,7 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
                 <Button
                   variant="outline"
                   onClick={handleDownload}
-                  className="cursor-pointer gap-1.5"
+                  className="h-11 cursor-pointer gap-1.5 sm:h-10"
                 >
                   <Download className="h-3.5 w-3.5" />
                   {t('downloadTxt')}
@@ -259,7 +262,7 @@ export function CoverLetterDialog({ open, onOpenChange, resumeId }: CoverLetterD
                 <Button
                   variant="outline"
                   onClick={handleClose}
-                  className="cursor-pointer"
+                  className="h-11 cursor-pointer sm:h-10"
                 >
                   {t('close')}
                 </Button>

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { LoginButton } from '@/components/auth/login-button';
+import { BrandLogo } from '@/components/brand-logo';
 import { Separator } from '@/components/ui/separator';
 
 export default function LoginPage() {
@@ -11,13 +11,7 @@ export default function LoginPage() {
     <div className="flex flex-col items-center">
       {/* Logo */}
       <div className="mb-6">
-        <Image
-          src="/logo-icon.svg"
-          alt="JadeAI"
-          width={48}
-          height={48}
-          className="drop-shadow-sm"
-        />
+        <BrandLogo size={48} className="rounded-full object-cover drop-shadow-sm" />
       </div>
 
       {/* Heading */}

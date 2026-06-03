@@ -255,7 +255,7 @@ export default function TemplatesPage() {
       <div className="mb-8">
         <Link
           href="/dashboard"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 sm:min-h-0"
         >
           <ArrowLeft className="h-4 w-4" />
           {t('common.back')}
@@ -268,7 +268,7 @@ export default function TemplatesPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
         {TEMPLATES.map((template, idx) => {
           const mockResume = buildMockResume(template);
           const label = t(templateLabelKeys[template]);
@@ -306,7 +306,7 @@ export default function TemplatesPage() {
                   {...(isFirst ? { 'data-tour': 'tpl-preview' } : {})}
                   variant="outline"
                   size="sm"
-                  className="flex-1 cursor-pointer gap-1.5"
+                  className="h-11 flex-1 cursor-pointer gap-1.5 sm:h-9"
                   onClick={() => setPreviewTemplate(template)}
                 >
                   <Eye className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export default function TemplatesPage() {
                 <Button
                   {...(isFirst ? { 'data-tour': 'tpl-use' } : {})}
                   size="sm"
-                  className="flex-1 cursor-pointer gap-1.5 bg-brand hover:bg-brand-hover"
+                  className="h-11 flex-1 cursor-pointer gap-1.5 bg-brand hover:bg-brand-hover sm:h-9"
                   onClick={() => handleUseTemplate(template)}
                   disabled={isCreating}
                 >
@@ -341,15 +341,15 @@ export default function TemplatesPage() {
           if (!open) setPreviewTemplate(null);
         }}
       >
-        <DialogContent className="flex h-[90vh] w-[90vw] max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[900px]">
-          <DialogHeader className="shrink-0 border-b border-zinc-100 px-6 py-4 dark:border-zinc-800">
+        <DialogContent className="flex h-[92dvh] w-[calc(100vw-1rem)] max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:h-[90vh] sm:w-[90vw] sm:max-w-[900px]">
+          <DialogHeader className="shrink-0 border-b border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:px-6">
             <DialogTitle>
               {previewTemplate && t(templateLabelKeys[previewTemplate])}
             </DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {previewTemplate && (
-              <div className="mx-auto w-full max-w-[794px] p-6">
+              <div className="mx-auto w-full max-w-[794px] p-3 sm:p-6">
                 <ResumePreview resume={buildMockResume(previewTemplate)} />
               </div>
             )}

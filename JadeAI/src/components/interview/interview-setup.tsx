@@ -9,11 +9,13 @@ import { ResumeSelector } from './resume-selector';
 import { InterviewerPicker } from './interviewer-picker';
 import { useRouter } from '@/i18n/routing';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import type { InterviewerConfig } from '@/types/interview';
 
 export function InterviewSetup() {
   const t = useTranslations('interview.setup');
   const router = useRouter();
+  const requireAIConfig = useRequireAIConfig();
   const [title, setTitle] = useState('');
   const [jd, setJd] = useState('');
   const [resumeId, setResumeId] = useState<string | undefined>();
@@ -24,6 +26,7 @@ export function InterviewSetup() {
 
   const handleStart = async () => {
     if (!canStart) return;
+    if (!requireAIConfig()) return;
     setIsCreating(true);
 
     try {

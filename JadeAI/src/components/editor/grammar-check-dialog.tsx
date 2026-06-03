@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useEditorStore } from '@/stores/editor-store';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 
 interface GrammarIssue {
   sectionId: string;
@@ -158,7 +159,7 @@ function TypeBadge({ type, t }: { type: GrammarIssue['type']; t: any }) {
 /* ── Result view (shared between new check & history detail) ── */
 function GrammarCheckResultView({ result, t }: { result: GrammarCheckResult; t: any }) {
   return (
-    <div className="px-6 py-4 space-y-6">
+    <div className="space-y-5 px-4 py-4 sm:space-y-6 sm:px-6">
       {/* Score */}
       <div className="flex items-center justify-center rounded-xl border border-zinc-100 bg-zinc-50/50 py-5 dark:border-zinc-800 dark:bg-zinc-900/50">
         <ScoreCircle score={result.score} label={t('score')} />
@@ -228,6 +229,7 @@ function GrammarCheckResultView({ result, t }: { result: GrammarCheckResult; t: 
 
 export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarCheckDialogProps) {
   const t = useTranslations('grammarCheck');
+  const requireAIConfig = useRequireAIConfig();
   const ct = useTranslations('common');
   const { setShowAiChat, setPendingAiMessage } = useEditorStore();
   const [isChecking, setIsChecking] = useState(false);
@@ -272,6 +274,7 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
   }, [open, activeTab, fetchHistory]);
 
   const handleCheck = async () => {
+    if (!requireAIConfig()) return;
     setIsChecking(true);
     setError('');
 
@@ -342,8 +345,8 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
   return (
     <>
     <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
-      <DialogContent className="sm:max-w-2xl max-h-[85vh] p-0 gap-0 overflow-hidden flex flex-col">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle className="flex items-center gap-2">
             <SpellCheck className="h-5 w-5 text-brand" />
             {t('title')}
@@ -352,7 +355,7 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-0 min-h-0 flex-1">
-          <div className="px-6 pt-3">
+          <div className="px-4 pt-3 sm:px-6">
             <TabsList className="w-full">
               <TabsTrigger value="new" className="flex-1 cursor-pointer">
                 {t('newCheck')}
@@ -371,7 +374,7 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
           {/* ── New Check Tab ── */}
           <TabsContent value="new" className="flex flex-col min-h-0">
             {!result ? (
-              <div className="px-6 py-4 space-y-4">
+              <div className="space-y-4 px-4 py-4 sm:px-6">
                 {!isChecking && !error && (
                   <div className="flex flex-col items-center justify-center py-8 text-center">
                     <SpellCheck className="h-12 w-12 text-zinc-300 dark:text-zinc-600 mb-4" />
@@ -397,14 +400,14 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
                   </div>
                 )}
 
-                <div className="flex justify-end gap-2">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
                   <Button
                     onClick={handleCheck}
                     disabled={isChecking}
-                    className="cursor-pointer bg-brand hover:bg-brand-hover"
+                    className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-10"
                   >
                     {isChecking ? (
                       <>
@@ -422,16 +425,16 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
                 <div className="flex-1 min-h-0 overflow-y-auto">
                   <GrammarCheckResultView result={result} t={t} />
                 </div>
-                <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
-                  <Button variant="outline" onClick={handleCheckAgain} className="cursor-pointer gap-1.5">
+                  <Button variant="outline" onClick={handleCheckAgain} className="h-11 cursor-pointer gap-1.5 sm:h-10">
                     <RotateCcw className="h-3.5 w-3.5" />
                     {t('checkAgain')}
                   </Button>
                   {result.issues.length > 0 && (
-                    <Button onClick={handleFixAll} className="cursor-pointer gap-1.5 bg-brand hover:bg-brand-hover">
+                    <Button onClick={handleFixAll} className="h-11 cursor-pointer gap-1.5 bg-brand hover:bg-brand-hover sm:h-10">
                       <Wand2 className="h-3.5 w-3.5" />
                       {t('fixAll')}
                     </Button>
@@ -445,7 +448,7 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
           <TabsContent value="history" className="flex flex-col min-h-0">
             {historyDetail ? (
               <>
-                <div className="px-6 pt-2">
+                <div className="px-4 pt-2 sm:px-6">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -459,8 +462,8 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
                 <div className="flex-1 min-h-0 overflow-y-auto">
                   <GrammarCheckResultView result={historyDetail} t={t} />
                 </div>
-                <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
                 </div>
@@ -478,13 +481,13 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
             ) : (
               <>
                 <div className="flex-1 min-h-0 overflow-y-auto">
-                  <div className="px-6 py-4 space-y-2.5">
+                  <div className="space-y-2.5 px-4 py-4 sm:px-6">
                     {history.map((item, idx) => {
                       const prevScore = idx < history.length - 1 ? history[idx + 1].score : undefined;
                       return (
                         <div
                           key={item.id}
-                          className="group flex items-center gap-3 rounded-lg border border-zinc-100 bg-white p-3 transition-colors hover:border-zinc-200 hover:bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/50 cursor-pointer"
+                          className="group flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-100 bg-white p-3 transition-colors hover:border-zinc-200 hover:bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/50"
                           onClick={async () => {
                             setHistoryDetailLoading(true);
                             try {
@@ -523,7 +526,7 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
                               e.stopPropagation();
                               setDeleteToConfirm(item.id);
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all cursor-pointer"
+                            className="cursor-pointer rounded-md p-2 text-zinc-400 opacity-100 transition-all hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30 sm:p-1.5 sm:opacity-0 sm:group-hover:opacity-100"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -532,8 +535,8 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
                     })}
                   </div>
                 </div>
-                <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
                 </div>
@@ -550,7 +553,7 @@ export function GrammarCheckDialog({ open, onOpenChange, resumeId }: GrammarChec
     </Dialog>
 
     <AlertDialog open={!!deleteToConfirm} onOpenChange={(o) => { if (!o) setDeleteToConfirm(null); }}>
-      <AlertDialogContent>
+      <AlertDialogContent className="w-[calc(100vw-1rem)] sm:max-w-lg">
         <AlertDialogHeader>
           <AlertDialogTitle>{t('deleteConfirm')}</AlertDialogTitle>
           <AlertDialogDescription>{t('deleteConfirmDesc')}</AlertDialogDescription>

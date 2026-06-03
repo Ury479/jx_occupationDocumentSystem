@@ -45,6 +45,7 @@ const VIEW_PREF_KEY = 'jade_dashboard_view';
 function getInitialView(): ViewMode {
   if (typeof window === 'undefined') return 'grid';
   const stored = localStorage.getItem(VIEW_PREF_KEY);
+  if (!stored && window.innerWidth < 768) return 'list';
   return stored === 'list' ? 'list' : 'grid';
 }
 
@@ -133,8 +134,8 @@ export default function DashboardPage() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-foreground">{t('title')}</h1>
           {hasResumes && (
             <p className="mt-1 text-sm text-zinc-500">
@@ -142,11 +143,12 @@ export default function DashboardPage() {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center">
           <Button
             variant="outline"
             onClick={() => router.push('/linkedin-photo')}
-            className="cursor-pointer gap-2"
+            className="h-11 min-w-0 cursor-pointer gap-2 px-0 sm:px-4"
+            title={t('linkedinPhoto')}
           >
             <Camera className="h-4 w-4" />
             <span className="hidden sm:inline">{t('linkedinPhoto')}</span>
@@ -155,7 +157,8 @@ export default function DashboardPage() {
             data-tour="dash-ai-generate"
             variant="outline"
             onClick={() => openModal('generate-resume')}
-            className="cursor-pointer gap-2"
+            className="h-11 min-w-0 cursor-pointer gap-2 px-0 sm:px-4"
+            title={t('aiGenerate')}
           >
             <Sparkles className="h-4 w-4" />
             <span className="hidden sm:inline">{t('aiGenerate')}</span>
@@ -163,7 +166,8 @@ export default function DashboardPage() {
           <Button
             variant="outline"
             onClick={() => openModal('import')}
-            className="cursor-pointer gap-2"
+            className="h-11 min-w-0 cursor-pointer gap-2 px-0 sm:px-4"
+            title={t('importJson')}
           >
             <Upload className="h-4 w-4" />
             <span className="hidden sm:inline">{t('importJson')}</span>
@@ -171,7 +175,8 @@ export default function DashboardPage() {
           <Button
             data-tour="dash-create"
             onClick={() => openModal('create-resume')}
-            className="cursor-pointer gap-2 bg-brand hover:bg-brand-hover"
+            className="h-11 min-w-0 cursor-pointer gap-2 bg-brand px-0 hover:bg-brand-hover sm:px-4"
+            title={t('createResume')}
           >
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">{t('createResume')}</span>
@@ -193,10 +198,10 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2">
             {/* Sort */}
             <Select value={sortOption} onValueChange={(v) => setSortOption(v as SortOption)}>
-              <SelectTrigger className="cursor-pointer" size="sm">
+              <SelectTrigger className="min-h-11 flex-1 cursor-pointer sm:min-h-0 sm:w-44 sm:flex-none" size="sm">
                 <SelectValue placeholder={t('sortBy')} />
               </SelectTrigger>
               <SelectContent>
@@ -216,12 +221,12 @@ export default function DashboardPage() {
             </Select>
 
             {/* View toggle */}
-            <div className="flex items-center rounded-md border border-zinc-200 dark:border-zinc-700">
+            <div className="flex shrink-0 items-center rounded-md border border-zinc-200 dark:border-zinc-700">
               <button
                 type="button"
                 onClick={() => handleViewChange('grid')}
                 className={cn(
-                  'cursor-pointer rounded-l-md p-1.5 transition-colors',
+                  'flex h-11 w-11 cursor-pointer items-center justify-center rounded-l-md transition-colors sm:h-auto sm:w-auto sm:p-1.5',
                   viewMode === 'grid'
                     ? 'bg-brand text-white'
                     : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300'
@@ -234,7 +239,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => handleViewChange('list')}
                 className={cn(
-                  'cursor-pointer rounded-r-md p-1.5 transition-colors',
+                  'flex h-11 w-11 cursor-pointer items-center justify-center rounded-r-md transition-colors sm:h-auto sm:w-auto sm:p-1.5',
                   viewMode === 'list'
                     ? 'bg-brand text-white'
                     : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300'

@@ -30,6 +30,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useEditorStore } from '@/stores/editor-store';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 
 interface JdAnalysisResult {
   overallScore: number;
@@ -128,7 +129,7 @@ function JdAnalysisResultView({ result, jobDescription, t }: { result: JdAnalysi
   const [jdExpanded, setJdExpanded] = useState(false);
 
   return (
-    <div className="px-6 py-4 space-y-6">
+    <div className="space-y-5 px-4 py-4 sm:space-y-6 sm:px-6">
       {/* Job Description */}
       {jobDescription && (
         <div className="rounded-lg border border-zinc-100 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/50">
@@ -154,7 +155,7 @@ function JdAnalysisResultView({ result, jobDescription, t }: { result: JdAnalysi
       )}
 
       {/* Score Dashboard */}
-      <div className="flex items-center justify-center gap-10 rounded-xl border border-zinc-100 bg-zinc-50/50 py-5 dark:border-zinc-800 dark:bg-zinc-900/50">
+      <div className="flex items-center justify-center gap-6 rounded-xl border border-zinc-100 bg-zinc-50/50 py-5 dark:border-zinc-800 dark:bg-zinc-900/50 sm:gap-10">
         <ScoreCircle score={result.overallScore} label={t('overallScore')} />
         <ScoreCircle score={result.atsScore} label={t('atsScore')} />
       </div>
@@ -266,6 +267,7 @@ function JdAnalysisResultView({ result, jobDescription, t }: { result: JdAnalysi
 export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDialogProps) {
   const t = useTranslations('jdAnalysis');
   const ct = useTranslations('common');
+  const requireAIConfig = useRequireAIConfig();
   const { setShowAiChat, setPendingAiMessage } = useEditorStore();
   const [jobDescription, setJobDescription] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -313,6 +315,7 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
 
   const handleAnalyze = async () => {
     if (!jobDescription.trim()) return;
+    if (!requireAIConfig()) return;
     setIsAnalyzing(true);
     setError('');
 
@@ -393,14 +396,14 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[85vh] p-0 gap-0 overflow-hidden flex flex-col">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-0 min-h-0 flex-1">
-          <div className="px-6 pt-3">
+          <div className="px-4 pt-3 sm:px-6">
             <TabsList className="w-full">
               <TabsTrigger value="new" className="flex-1 cursor-pointer">
                 {t('newAnalysis')}
@@ -419,13 +422,13 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
           {/* ── New Analysis Tab ── */}
           <TabsContent value="new" className="flex flex-col min-h-0">
             {!result ? (
-              <div className="px-6 py-4 space-y-4">
+              <div className="space-y-4 px-4 py-4 sm:px-6">
                 <Textarea
                   placeholder={t('placeholder')}
                   value={jobDescription}
                   onChange={(e) => setJobDescription(e.target.value)}
                   rows={6}
-                  className="h-[200px] max-h-[200px] overflow-y-auto resize-none text-sm"
+                  className="h-[180px] max-h-[180px] resize-none overflow-y-auto text-sm sm:h-[200px] sm:max-h-[200px]"
                   disabled={isAnalyzing}
                 />
 
@@ -436,14 +439,14 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
                   </div>
                 )}
 
-                <div className="flex justify-end gap-2">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
                   <Button
                     onClick={handleAnalyze}
                     disabled={isAnalyzing || !jobDescription.trim()}
-                    className="cursor-pointer bg-brand hover:bg-brand-hover"
+                    className="h-11 cursor-pointer bg-brand hover:bg-brand-hover sm:h-10"
                   >
                     {isAnalyzing ? (
                       <>
@@ -461,16 +464,16 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
                 <div className="flex-1 min-h-0 overflow-y-auto">
                   <JdAnalysisResultView result={result} jobDescription={jobDescription} t={t} />
                 </div>
-                <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
-                  <Button variant="outline" onClick={handleAnalyzeAgain} className="cursor-pointer gap-1.5">
+                  <Button variant="outline" onClick={handleAnalyzeAgain} className="h-11 cursor-pointer gap-1.5 sm:h-10">
                     <RotateCcw className="h-3.5 w-3.5" />
                     {t('analyzeAgain')}
                   </Button>
                   {(result.suggestions.length > 0 || result.missingKeywords.length > 0) && (
-                    <Button onClick={handleOptimize} className="cursor-pointer gap-1.5 bg-brand hover:bg-brand-hover">
+                    <Button onClick={handleOptimize} className="h-11 cursor-pointer gap-1.5 bg-brand hover:bg-brand-hover sm:h-10">
                       <Wand2 className="h-3.5 w-3.5" />
                       {t('optimize')}
                     </Button>
@@ -485,7 +488,7 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
             {historyDetail ? (
               /* Detail View */
               <>
-                <div className="px-6 pt-2">
+                <div className="px-4 pt-2 sm:px-6">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -499,8 +502,8 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
                 <div className="flex-1 min-h-0 overflow-y-auto">
                   <JdAnalysisResultView result={historyDetail} jobDescription={historyDetailJd} t={t} />
                 </div>
-                <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
                 </div>
@@ -520,13 +523,13 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
               /* History List */
               <>
                 <div className="flex-1 min-h-0 overflow-y-auto">
-                  <div className="px-6 py-4 space-y-2.5">
+                  <div className="space-y-2.5 px-4 py-4 sm:px-6">
                     {history.map((item, idx) => {
                       const prevScore = idx < history.length - 1 ? history[idx + 1].overallScore : undefined;
                       return (
                         <div
                           key={item.id}
-                          className="group flex items-center gap-3 rounded-lg border border-zinc-100 bg-white p-3 transition-colors hover:border-zinc-200 hover:bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/50 cursor-pointer"
+                          className="group flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-100 bg-white p-3 transition-colors hover:border-zinc-200 hover:bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/50"
                           onClick={async () => {
                             setHistoryDetailLoading(true);
                             try {
@@ -573,7 +576,7 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
                               e.stopPropagation();
                               setDeleteToConfirm(item.id);
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all cursor-pointer"
+                            className="rounded-md p-2 text-zinc-400 opacity-100 transition-all hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30 sm:p-1.5 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -582,8 +585,8 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
                     })}
                   </div>
                 </div>
-                <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
-                  <Button variant="outline" onClick={handleClose} className="cursor-pointer">
+                <div className="flex flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:justify-end sm:px-6">
+                  <Button variant="outline" onClick={handleClose} className="h-11 cursor-pointer sm:h-10">
                     {t('close')}
                   </Button>
                 </div>
@@ -600,7 +603,7 @@ export function JdAnalysisDialog({ open, onOpenChange, resumeId }: JdAnalysisDia
     </Dialog>
 
     <AlertDialog open={!!deleteToConfirm} onOpenChange={(o) => { if (!o) setDeleteToConfirm(null); }}>
-      <AlertDialogContent>
+      <AlertDialogContent className="w-[calc(100vw-1rem)] sm:max-w-lg">
         <AlertDialogHeader>
           <AlertDialogTitle>{t('deleteConfirm')}</AlertDialogTitle>
           <AlertDialogDescription>{t('deleteConfirmDesc')}</AlertDialogDescription>

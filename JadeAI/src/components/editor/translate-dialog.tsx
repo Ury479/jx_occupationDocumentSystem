@@ -16,6 +16,7 @@ import { useResumeStore } from '@/stores/resume-store';
 import { LanguageSelect } from '@/components/ui/language-select';
 import { Languages, Loader2, CheckCircle2, AlertCircle, FileEdit, FilePlus2 } from 'lucide-react';
 import { getAIHeaders } from '@/stores/settings-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import { cn } from '@/lib/utils';
 
 interface TranslateDialogProps {
@@ -64,6 +65,7 @@ async function readNDJSON(
 export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialogProps) {
   const t = useTranslations('translate');
   const router = useRouter();
+  const requireAIConfig = useRequireAIConfig();
   const currentResume = useResumeStore((s) => s.currentResume);
 
   const currentLanguage = currentResume?.language || 'en';
@@ -94,6 +96,7 @@ export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialo
   }, [open]);
 
   const handleTranslate = useCallback(async () => {
+    if (!requireAIConfig()) return;
     setState('translating');
     setErrorMessage('');
     setProgress({ completed: 0, total: 0 });
@@ -177,7 +180,7 @@ export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialo
       setState('error');
       setErrorMessage(err.message || t('error'));
     }
-  }, [resumeId, targetLanguage, mode, onOpenChange, t, router]);
+  }, [resumeId, targetLanguage, mode, onOpenChange, t, router, requireAIConfig]);
 
   const progressPercent = progress.total > 0
     ? Math.round((progress.completed / progress.total) * 100)
@@ -190,8 +193,8 @@ export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialo
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && state !== 'translating') onOpenChange(false); }}>
-      <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle className="flex items-center gap-2">
             <Languages className="h-5 w-5 text-brand" />
             {t('title')}
@@ -199,7 +202,7 @@ export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialo
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 py-5 space-y-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
           {/* Language Selector */}
           {state === 'idle' && (
             <>
@@ -211,7 +214,7 @@ export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialo
               </div>
 
               {/* Mode Selector */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {modeOptions.map((opt) => {
                   const active = mode === opt.value;
                   return (
@@ -296,19 +299,19 @@ export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialo
         </div>
 
         {/* Footer */}
-        <DialogFooter className="border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
+        <DialogFooter className="flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:px-6">
           {state === 'idle' && (
             <>
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="cursor-pointer"
+                className="h-11 w-full cursor-pointer sm:h-10 sm:w-auto"
               >
                 {t('close')}
               </Button>
               <Button
                 onClick={handleTranslate}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 w-full cursor-pointer bg-brand hover:bg-brand-hover sm:h-10 sm:w-auto"
               >
                 {t('translateAll')}
               </Button>
@@ -319,13 +322,13 @@ export function TranslateDialog({ open, onOpenChange, resumeId }: TranslateDialo
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="cursor-pointer"
+                className="h-11 w-full cursor-pointer sm:h-10 sm:w-auto"
               >
                 {t('close')}
               </Button>
               <Button
                 onClick={handleTranslate}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 w-full cursor-pointer bg-brand hover:bg-brand-hover sm:h-10 sm:w-auto"
               >
                 {t('translateAll')}
               </Button>

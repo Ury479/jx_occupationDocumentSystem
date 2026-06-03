@@ -29,6 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useUIStore } from '@/stores/ui-store';
 import { useSettingsStore, getAIHeaders, type AIProvider } from '@/stores/settings-store';
 import { useTourStore } from '@/stores/tour-store';
+import { useRequireAIConfig } from '@/hooks/use-require-ai-config';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { locales, localeNames } from '@/i18n/config';
 import { cn } from '@/lib/utils';
@@ -63,6 +64,7 @@ export function SettingsDialog() {
     hydrate,
     _hydrated,
   } = useSettingsStore();
+  const requireAIConfig = useRequireAIConfig();
 
   const startTour = useTourStore((s) => s.startTour);
   const [showApiKey, setShowApiKey] = useState(false);
@@ -84,6 +86,12 @@ export function SettingsDialog() {
 
   // Fetch models when combobox opens or when apiKey/baseURL changes
   const fetchModels = useCallback(async () => {
+    if (!requireAIConfig()) {
+      setFetchedModels([]);
+      setModelsFetched(true);
+      return;
+    }
+
     setModelsFetching(true);
     try {
       const res = await fetch('/api/ai/models', { headers: getAIHeaders() });
@@ -97,7 +105,7 @@ export function SettingsDialog() {
     } finally {
       setModelsFetching(false);
     }
-  }, []);
+  }, [requireAIConfig]);
 
   // Re-fetch models when apiKey or baseURL changes
   const prevKeyRef = useRef(aiApiKey);

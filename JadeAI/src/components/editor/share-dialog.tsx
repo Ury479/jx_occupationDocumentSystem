@@ -218,8 +218,8 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-xl p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-6 pb-4">
+        <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+          <DialogHeader className="px-4 pt-5 pb-4 sm:px-6 sm:pt-6">
             <DialogTitle className="flex items-center gap-2.5 text-base">
               <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-brand-muted dark:bg-brand-muted">
                 <Share2 className="h-4 w-4 text-brand" />
@@ -229,10 +229,10 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
             <DialogDescription className="text-sm">{t('description')}</DialogDescription>
           </DialogHeader>
 
-          <div className="px-6 pb-6 space-y-5">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-5 sm:px-6 sm:pb-6">
             {/* ── Create new share ── */}
             <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
-              <div className="flex items-end gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                     {t('label')}
@@ -247,7 +247,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                     }}
                   />
                 </div>
-                <div className="w-36 space-y-1.5">
+                <div className="w-full space-y-1.5 sm:w-36">
                   <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                     {t('password')}
                   </label>
@@ -257,7 +257,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                       placeholder="..."
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="h-9 pr-8 text-sm"
+                      className="h-10 pr-10 text-sm sm:h-9 sm:pr-8"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !creating) handleCreate();
                       }}
@@ -265,7 +265,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="cursor-pointer absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+                      className="absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center text-zinc-400 transition-colors hover:text-zinc-600 dark:hover:text-zinc-300 sm:h-auto sm:w-auto"
                     >
                       {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     </button>
@@ -274,7 +274,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                 <Button
                   onClick={handleCreate}
                   disabled={creating}
-                  className="cursor-pointer bg-brand hover:bg-brand-hover text-white shrink-0 h-9 px-4 text-sm font-medium transition-colors"
+                  className="h-11 shrink-0 cursor-pointer bg-brand px-4 text-sm font-medium text-white transition-colors hover:bg-brand-hover sm:h-9"
                 >
                   {creating ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -305,7 +305,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
 
             {/* ── Share list ── */}
             {!loading && shares.length > 0 && (
-              <div className="space-y-3 max-h-[21rem] overflow-y-auto pr-0.5 -mr-0.5">
+              <div className="space-y-3 overflow-y-auto pr-0.5 -mr-0.5 sm:max-h-[21rem]">
                 {shares.map((share) => (
                   <div
                     key={share.id}
@@ -316,8 +316,8 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                     }`}
                   >
                     {/* Row 1: Label + metadata + actions */}
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                         {editingLabel === share.id ? (
                           <Input
                             autoFocus
@@ -357,7 +357,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <span className="text-[11px] text-zinc-400 dark:text-zinc-500 tabular-nums mr-1">
                           <Eye className="h-3 w-3 inline -mt-px mr-0.5" />
                           {share.viewCount}
@@ -369,7 +369,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                         />
                         <button
                           type="button"
-                          className="cursor-pointer inline-flex items-center justify-center h-7 w-7 rounded-md text-zinc-300 hover:text-red-500 hover:bg-red-50 dark:text-zinc-600 dark:hover:text-red-400 dark:hover:bg-red-950/30 transition-colors duration-150"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-zinc-300 transition-colors duration-150 hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-950/30 dark:hover:text-red-400 sm:h-7 sm:w-7"
                           onClick={() => setDeleteTarget(share.id)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -378,7 +378,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                     </div>
 
                     {/* Row 2: URL + Copy */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                       <div
                         className={`min-w-0 flex-1 flex items-center gap-2 rounded-lg px-3 py-2 ${
                           share.isActive
@@ -395,7 +395,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
                         variant="outline"
                         size="sm"
                         onClick={() => handleCopy(share)}
-                        className={`cursor-pointer shrink-0 h-8 px-3 text-xs font-medium transition-all duration-200 ${
+                        className={`h-10 shrink-0 cursor-pointer px-3 text-xs font-medium transition-all duration-200 sm:h-8 ${
                           copiedId === share.id
                             ? 'border-green-200 bg-green-50 text-green-600 dark:border-green-800 dark:bg-green-950/30 dark:text-green-400'
                             : ''
@@ -415,7 +415,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
           </div>
 
           {/* Footer */}
-          <div className="border-t border-zinc-100 px-6 py-3.5 dark:border-zinc-800 flex justify-between items-center">
+          <div className="flex items-center justify-between border-t border-zinc-100 px-4 py-3.5 dark:border-zinc-800 sm:px-6">
             {!loading && shares.length > 0 && (
               <p className="text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
                 {shares.length} {shares.length === 1 ? 'link' : 'links'}
@@ -437,7 +437,7 @@ export function ShareDialog({ open, onOpenChange, resumeId }: ShareDialogProps) 
 
       {/* Delete confirmation */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}>
-        <AlertDialogContent>
+        <AlertDialogContent className="w-[calc(100vw-1rem)] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>{t('deleteShare')}</AlertDialogTitle>
             <AlertDialogDescription>{t('deleteConfirm')}</AlertDialogDescription>

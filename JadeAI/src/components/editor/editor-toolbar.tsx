@@ -44,7 +44,7 @@ export function EditorToolbar({ resumeId }: EditorToolbarProps) {
   };
 
   return (
-    <div className="flex h-12 items-center justify-between gap-2 border-b bg-white px-2 sm:px-3 dark:bg-background dark:border-zinc-800">
+    <div className="flex h-12 items-center justify-between gap-1 border-b bg-white px-1.5 sm:gap-2 sm:px-3 dark:bg-background dark:border-zinc-800">
       <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
         <Button
           variant="ghost"
@@ -55,7 +55,7 @@ export function EditorToolbar({ resumeId }: EditorToolbarProps) {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <Separator orientation="vertical" className="hidden h-6 sm:block" />
-        <span className="min-w-0 max-w-[8rem] truncate text-sm font-medium text-zinc-900 sm:max-w-48 dark:text-zinc-100">
+        <span className="min-w-0 max-w-[6.5rem] truncate text-sm font-medium text-zinc-900 sm:max-w-48 dark:text-zinc-100">
           {currentResume?.title || ''}
         </span>
         <span className="hidden text-xs text-zinc-400 sm:inline">
@@ -81,7 +81,7 @@ export function EditorToolbar({ resumeId }: EditorToolbarProps) {
           size="icon"
           onClick={handleUndo}
           disabled={undoStack.length === 0}
-          className="h-8 w-8 cursor-pointer"
+          className="h-9 w-9 cursor-pointer sm:h-8 sm:w-8"
           title={t('undo')}
         >
           <Undo2 className="h-4 w-4" />
@@ -91,7 +91,7 @@ export function EditorToolbar({ resumeId }: EditorToolbarProps) {
           size="icon"
           onClick={handleRedo}
           disabled={redoStack.length === 0}
-          className="h-8 w-8 cursor-pointer"
+          className="h-9 w-9 cursor-pointer sm:h-8 sm:w-8"
           title={t('redo')}
         >
           <Redo2 className="h-4 w-4" />
@@ -188,7 +188,7 @@ export function EditorToolbar({ resumeId }: EditorToolbarProps) {
         <div className="md:hidden">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Button variant="ghost" size="icon" className="h-9 w-9">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -236,14 +236,16 @@ export function EditorToolbar({ resumeId }: EditorToolbarProps) {
           variant={showThemeEditor ? 'secondary' : 'ghost'}
           size="icon"
           onClick={toggleThemeEditor}
-          className="h-8 w-8 cursor-pointer sm:w-auto sm:px-3"
+          className="hidden h-8 w-8 cursor-pointer sm:flex sm:w-auto sm:px-3"
           title={t('theme')}
         >
           <Palette className="h-4 w-4" />
           <span className="ml-1 hidden text-xs sm:inline">{t('theme')}</span>
         </Button>
-        <Separator orientation="vertical" className="hidden h-6 sm:block" />
-        <LocaleSwitcher />
+        <Separator orientation="vertical" className="hidden h-6 md:block" />
+        <div className="hidden md:block">
+          <LocaleSwitcher />
+        </div>
       </div>
     </div>
   );

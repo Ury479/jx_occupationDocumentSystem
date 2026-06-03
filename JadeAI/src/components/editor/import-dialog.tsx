@@ -121,8 +121,8 @@ export function ImportDialog({ open, onOpenChange, resumeId }: ImportDialogProps
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !isLoading) onOpenChange(false); }}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+        <DialogHeader className="px-4 pt-5 pb-0 sm:px-6 sm:pt-6">
           <DialogTitle className="flex items-center gap-2">
             <Upload className="h-5 w-5 text-brand" />
             {t('title')}
@@ -130,14 +130,14 @@ export function ImportDialog({ open, onOpenChange, resumeId }: ImportDialogProps
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
           {(state === 'idle' || (state === 'error' && selectedFile)) && (
             <div
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
+              className={`flex min-h-44 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed p-5 text-center transition-colors sm:p-8 ${
                 isDragging
                   ? 'border-brand bg-brand-muted dark:bg-brand-muted'
                   : selectedFile
@@ -200,20 +200,20 @@ export function ImportDialog({ open, onOpenChange, resumeId }: ImportDialogProps
           )}
         </div>
 
-        <DialogFooter className="border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
+        <DialogFooter className="flex-col-reverse gap-2 border-t border-zinc-100 px-4 py-4 dark:border-zinc-800 sm:flex-row sm:px-6">
           {(state === 'idle' || state === 'error') && (
             <>
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="cursor-pointer"
+                className="h-11 w-full cursor-pointer sm:h-10 sm:w-auto"
               >
                 {t('cancel')}
               </Button>
               <Button
                 onClick={handleImport}
                 disabled={!selectedFile || isLoading}
-                className="cursor-pointer bg-brand hover:bg-brand-hover"
+                className="h-11 w-full cursor-pointer bg-brand hover:bg-brand-hover sm:h-10 sm:w-auto"
               >
                 {t('importBtn')}
               </Button>

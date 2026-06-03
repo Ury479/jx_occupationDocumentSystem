@@ -23,8 +23,8 @@ export function LocaleSwitcher() {
 
   return (
     <Select value={locale} onValueChange={onValueChange}>
-      <SelectTrigger className="w-auto gap-1.5 border-none bg-transparent px-2 text-sm shadow-none">
-        <Globe className="h-4 w-4 text-zinc-500" />
+      <SelectTrigger className="h-9 w-auto gap-1 border-none bg-transparent px-1.5 text-xs shadow-none sm:gap-1.5 sm:px-2 sm:text-sm">
+        <Globe className="h-4 w-4 shrink-0 text-zinc-500" />
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
